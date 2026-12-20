@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body{padding:30px;font-family:"Microsoft YaHei",sans-serif;max-width:800px;margin:0 auto;}
+        .block{margin:15px 0;padding:15px;border:1px solid #ddd;border-radius:8px;}
+        textarea{width:100%;min-height:180px;box-sizing:border-box;font-size:15px;}
+        button{padding:8px 16px;cursor:pointer;background:#247de8;color:white;border:none;border-radius:4px;}
+        #answer{white-space:pre-wrap;background:#f7f8fe;padding:12px;border-radius:6px;margin-top:10px;}
+    </style>
+</head>
+<body>
+<h2>学生论文RAG问答系统</h2>
+<div class="block">
+    <h4>上传PDF论文</h4>
+    <input type="File" id="fileInput" accept=".pdf">
+    <button onclick="upload()">上传加载</button>
+    <div id="uploadTip"></div>
+</div>
+
+<div class="block">
+    <h4>提问</h4>
+    <textarea id="questBox" placeholder="输入你的问题"></textarea>
+    <br><br>
+    <button onclick="sendQuestion()">提交问答</button>
+    <div id="answer"></div>
+</div>
+
+<script>
+    async function upload(){
+        const f = document.getElementById("fileInput").files[0];
+        if(!f){
+            document.getElementById("uploadTip").innerText = "请选择PDF";
+            return;
+        }
+        const form = new FormData();
+        form.append("file", f);
+        const res = await fetch("/api/upload", {method:"POST", body:form});
+        const text = await res.text();
+        document.getElementById("uploadTip").innerText = text;
+    }
+
+    async function sendQuestion(){
+        const q = document.getElementById("questBox").value.trim();
+        if(!q){
+            document.getElementById("answer").innerText = "请输入问题";
+            return;
+        }
+        document.getElementById("answer").innerText = "正在思考...";
+        // 这里地址和后端 /api/rag/chat 匹配
+        const res = await fetch(`/api/rag/chat?question=${encodeURIComponent(q)}`);
+        const text = await res.text();
+        document.getElementById("answer").innerText = text;
+    }
+</script>
+</body>
+</html>
